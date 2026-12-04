@@ -37,6 +37,36 @@ function escapeHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
+// Artist names get the same gradient as "Gems" in the hero (.artist-shine in style.css).
+// Plain text in, escaped HTML out, with every mention of the artist (any casing) wrapped.
+function artistRegex(artist) {
+  return new RegExp(artist.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
+}
+
+function withArtistShine(text, artist) {
+  text = String(text || "");
+  if (!artist) return escapeHtml(text);
+  const re = artistRegex(artist);
+  let out = "";
+  let last = 0;
+  let m;
+  while ((m = re.exec(text))) {
+    out += escapeHtml(text.slice(last, m.index)) + '<span class="artist-shine">' + escapeHtml(m[0]) + "</span>";
+    last = m.index + m[0].length;
+  }
+  return out + escapeHtml(text.slice(last));
+}
+
+// Same, for HTML that is already rendered (the article body): only text between tags is touched.
+function artistShineInHtml(html, artist) {
+  if (!artist) return html;
+  const re = artistRegex(escapeHtml(artist));
+  return html
+    .split(/(<[^>]*>)/)
+    .map((part) => (part.startsWith("<") ? part : part.replace(re, (m) => '<span class="artist-shine">' + m + "</span>")))
+    .join("");
+}
+
 function rimraf(dir) {
   if (fs.existsSync(dir)) fs.rmSync(dir, { recursive: true, force: true });
 }
@@ -201,8 +231,8 @@ function gemHeroHtml(post) {
   var label = (isToday ? "Today’s Gem" : "Latest Gem") + (post.sponsored ? " · Sponsored" : "");
   return '      <div class="todays-gem">\n' +
     '        <div class="gem-head"><span class="gem-label">' + label + '</span><span class="gem-date">' + formatDate(post.date) + '</span></div>\n' +
-    '        <h2 class="gem-title">' + escapeHtml(post.title) + '</h2>\n' +
-    (blurb ? '        <p class="gem-blurb">' + escapeHtml(blurb) + '</p>\n' : "") +
+    '        <h2 class="gem-title">' + withArtistShine(post.title, post.artist) + '</h2>\n' +
+    (blurb ? '        <p class="gem-blurb">' + withArtistShine(blurb, post.artist) + '</p>\n' : "") +
     playerHtml(post) +
     '        <div class="gem-links"><a href="' + post.url + '">Why it’s a gem →</a><a href="/writing/gems/">All gems →</a></div>\n' +
     '      </div>\n';
@@ -254,8 +284,8 @@ function realCardHtml(post) {
           <div class="card-body">
             <span class="live-flag">Published</span>
             <span class="category">${escapeHtml(categoryLabel(post))}</span>
-            <h3>${escapeHtml(post.title)}</h3>
-            <p class="excerpt">${escapeHtml(post.excerpt)}</p>
+            <h3>${withArtistShine(post.title, post.artist)}</h3>
+            <p class="excerpt">${withArtistShine(post.excerpt, post.artist)}</p>
             <span class="post-date">${formatDate(post.date)}</span>
           </div>
         </a>\n`;
@@ -278,8 +308,8 @@ function heroPreviewCardHtml(post) {
             </span>
           </span>
           <span class="preview-copy">
-            <span class="preview-title">${escapeHtml(post.title)}</span>
-            <span class="preview-excerpt">${escapeHtml(shortExcerpt)}</span>
+            <span class="preview-title">${withArtistShine(post.title, post.artist)}</span>
+            <span class="preview-excerpt">${withArtistShine(shortExcerpt, post.artist)}</span>
           </span>
         </a>\n`;
 }
@@ -327,6 +357,7 @@ function buildPosts(posts) {
     const ogImage = postOgImage(post);
 
     const html = template
+      .replaceAll("{{TITLE_HTML}}", withArtistShine(post.title, post.artist))
       .replaceAll("{{TITLE}}", escapeHtml(post.title))
       .replaceAll("{{CATEGORY}}", escapeHtml(categoryLabel(post)))
       .replaceAll("{{DATE}}", formatDate(post.date))
@@ -336,7 +367,7 @@ function buildPosts(posts) {
       .replace("{{IMAGE}}", () => imageHtml)
       .replace("{{PLAYER}}", () => playerHtml(post))
       .replace("{{DISCLOSURE}}", () => disclosureHtml(post))
-      .replace("{{BODY}}", post.bodyHtml)
+      .replace("{{BODY}}", () => artistShineInHtml(post.bodyHtml, post.artist))
       // Automatic SEO: keyword-rich <title>, structured data, internal links.
       .replace(/<title>[^<]*<\/title>/, () => "<title>" + escapeHtml(seoTitle(post)) + "</title>")
       .replace("</head>", () => postJsonLd(post) + "</head>")
@@ -363,8 +394,8 @@ function renderWritingList(posts, opts) {
     .replaceAll("{{BACK_HREF}}", opts.backHref || "/#writing")
     .replaceAll("{{BACK_LABEL}}", escapeHtml(opts.backLabel || "Back to home"))
     .replaceAll("{{TAG}}", escapeHtml(opts.tag || "02 · Read"))
-    .replaceAll("{{H1}}", escapeHtml(opts.h1))
-    .replaceAll("{{SUBTITLE}}", escapeHtml(opts.subtitle))
+    .replaceAll("{{H1}}", opts.h1Html || escapeHtml(opts.h1))
+    .replaceAll("{{SUBTITLE}}", opts.subtitleHtml || escapeHtml(opts.subtitle))
     .replace("<!--WRITING_CARDS-->", cards);
 }
 
@@ -437,7 +468,9 @@ function buildArtistPages(posts) {
       backLabel: "Back to all artists",
       tag: "02 · Read",
       h1: entry.name,
+      h1Html: withArtistShine(entry.name, entry.name),
       subtitle: `Every piece about ${entry.name}, newest first.`,
+      subtitleHtml: withArtistShine(`Every piece about ${entry.name}, newest first.`, entry.name),
     });
     const outDir = path.join(DIST, "writing", "artist", slug);
     fs.mkdirSync(outDir, { recursive: true });
@@ -456,7 +489,7 @@ function buildArtistPages(posts) {
           const entry = byArtist.get(slug);
           const count = entry.posts.length;
           return `        <a class="artist-row" href="/writing/artist/${slug}/">
-          <span class="artist-name">${escapeHtml(entry.name)}</span>
+          <span class="artist-name">${withArtistShine(entry.name, entry.name)}</span>
           <span class="artist-count">${count} piece${count === 1 ? "" : "s"}</span>
         </a>\n`;
         })
@@ -639,15 +672,15 @@ function relatedHtml(post, posts) {
   }
   items = items.slice(0, 3);
   var more = post.artist
-    ? '<a class="post-related-all" href="/writing/artist/' + slugify(post.artist) + '/">All writing on ' + escapeHtml(post.artist) + " →</a>"
+    ? '<a class="post-related-all" href="/writing/artist/' + slugify(post.artist) + '/">All writing on ' + withArtistShine(post.artist, post.artist) + " →</a>"
     : "";
   if (!items.length && !more) return "";
   var lis = items
     .map(function (p) {
-      return '<li><a href="' + p.url + '">' + escapeHtml(p.title) + '</a><span>' + formatDate(p.date) + "</span></li>";
+      return '<li><a href="' + p.url + '">' + withArtistShine(p.title, p.artist) + '</a><span>' + formatDate(p.date) + "</span></li>";
     })
     .join("");
-  return '    <nav class="post-related" aria-label="Related writing"><h2>' + escapeHtml(heading) + "</h2>" +
+  return '    <nav class="post-related" aria-label="Related writing"><h2>' + withArtistShine(heading, post.artist) + "</h2>" +
     (lis ? "<ul>" + lis + "</ul>" : "") + more + "</nav>\n";
 }
 
