@@ -2,7 +2,7 @@
 title: Privacy Policy
 tag: Legal
 description: "How Daily Music Gems handles your data: no accounts, no tracking cookies, and privacy-friendly analytics."
-updated: "October 13, 2026"
+updated: "November 28, 2026"
 ---
 
 Daily Music Gems is a small, independent music site. It has no accounts, no ads, and no tracking cookies. This page explains what little data is involved when you visit.
@@ -18,8 +18,6 @@ Daily Music Gems is a small, independent music site. It has no accounts, no ads,
 **Newsletter.** If you subscribe, the signup form is run by Brevo, which receives your email address. We use it only to send the newsletter, and every email has an unsubscribe link. Signups require a confirmation email before you are added.
 
 ## Third-party services
-
-**Fonts.** Text fonts load from Google Fonts, so Google receives your IP address when a page loads.
 
 **Music players.** Spotify, YouTube and SoundCloud players are never loaded until you click play. Once you do, that service may set cookies and collect data under its own privacy policy. A plain "Open in" link is always provided if you prefer to leave the page instead.
 
