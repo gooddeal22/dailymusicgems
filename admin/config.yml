@@ -28,6 +28,7 @@ collections:
         widget: "select"
         options:
           - "Gem of the Day"
+          - "Songs of the Day"
           - "Style Analysis"
           - "Discography Deep-Dive"
           - "Artist Evolution"
@@ -39,4 +40,4 @@ collections:
       - { label: "Excerpt", name: "excerpt", widget: "text", required: false, hint: "Google shows this under your title in search results, so write 120-155 characters that say what the reader will learn. Also shown on the homepage card. For a Gem of the Day, write 1-2 sentences on why this song is a gem - it shows on the homepage next to the player. Auto-generated from the body if left blank." }
       - { label: "Featured Image", name: "image", widget: "image", required: false, hint: "Shown at the top of the article, on its preview card and when the link is shared. Use a real image of the artist or cover art you have rights to, at least 1200 wide." }
       - { label: "Featured", name: "featured", widget: "boolean", default: false, required: false, hint: "Check this to include the piece in the homepage 'Featured' picks. You choose which pieces count as featured." }
-      - { label: "Body", name: "body", widget: "markdown", required: false, hint: "Optional for a Gem of the Day. Short quotes only - do not paste full lyrics." }
+      - { label: "Body", name: "body", widget: "markdown", required: false, hint: "Optional for a Gem of the Day. For Songs of the Day: one intro line, then for each song a heading (## Song - Artist), a link to the official stream, and 80-150 words on what makes it great. Short quotes only - do not paste full lyrics." }
