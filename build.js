@@ -555,6 +555,9 @@ function build404(posts) {
 
 function copyStaticAssets() {
   copyFile(path.join(ROOT, "assets", "favicon.svg"), DIST, "favicon.svg");
+  for (const icon of ["favicon-32.png", "icon-192.png", "icon-512.png", "apple-touch-icon.png"]) {
+    copyFile(path.join(ROOT, "assets", icon), DIST, icon);
+  }
   copyFile(path.join(ROOT, "assets", "og-image.png"), DIST, "og-image.png");
   copyDir(path.join(ROOT, "assets"), path.join(DIST, "assets"));
   copyFile(path.join(ROOT, "robots.txt"), DIST, "robots.txt");
