@@ -1,13 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <linearGradient id="dmgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#a17bff"/>
-      <stop offset="35%" stop-color="#fb4570"/>
-      <stop offset="70%" stop-color="#fbbf24"/>
-      <stop offset="100%" stop-color="#34d399"/>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8fd3ff"/>
+      <stop offset="50%" stop-color="#c9b8ff"/>
+      <stop offset="100%" stop-color="#ffd6a5"/>
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="14" fill="#0b0714"/>
-  <rect x="2.5" y="2.5" width="59" height="59" rx="12.5" fill="none" stroke="url(#dmgGrad)" stroke-width="2" opacity="0.85"/>
-  <text x="32" y="42" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-style="italic" font-size="23" text-anchor="middle" letter-spacing="-1" fill="url(#dmgGrad)">DMG</text>
+  <rect width="64" height="64" rx="16" fill="url(#g)"/>
+  <text x="32" y="40" font-family="-apple-system, 'Segoe UI', Arial, sans-serif" font-weight="800" font-size="22" text-anchor="middle" letter-spacing="-0.5" fill="#0a0a0a">DMG</text>
 </svg>
